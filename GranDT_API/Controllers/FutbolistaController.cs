@@ -21,20 +21,27 @@ public class FutbolistaController : ControllerBase
     }
 
     [HttpGet]
-    public ActionResult<List<FutbolistaResponse>> ObtenerTodos([FromQuery] string? nombre)
-    {
-        var equipos = equipoService.ObtenerTodos().ToDictionary(equipo => equipo.IdEquipo, equipo => equipo.Nombre);
-        var jugadores = string.IsNullOrWhiteSpace(nombre)
-            ? jugadorService.ObtenerTodos()
-            : jugadorService.ObtenerPorNombre(nombre);
-        var futbolistas = jugadores
-            .Select(jugador => FutbolistaResponse.Desde(
-                jugador,
-                jugador.IdEquipo is int idEquipo && equipos.TryGetValue(idEquipo, out var nombre) ? nombre : null))
-            .ToList();
+public ActionResult<List<FutbolistaResponse>> ObtenerTodos([FromQuery] string? nombre)
+{
+    // Tolera ids repetidos para que no reviente con un 500
+    var equipos = equipoService.ObtenerTodos()
+        .GroupBy(equipo => equipo.IdEquipo)
+        .ToDictionary(grupo => grupo.Key, grupo => grupo.First().Nombre);
 
-        return Ok(futbolistas);
-    }
+    var jugadores = string.IsNullOrWhiteSpace(nombre)
+        ? jugadorService.ObtenerTodos()
+        : jugadorService.ObtenerPorNombre(nombre);
+
+    var futbolistas = jugadores
+        .Select(jugador => FutbolistaResponse.Desde(
+            jugador,
+            jugador.IdEquipo is int idEquipo && equipos.TryGetValue(idEquipo, out var nombreEquipo)
+                ? nombreEquipo
+                : null))
+        .ToList();
+
+    return Ok(futbolistas);
+}
 
     [HttpGet("{id:int}")]
     public ActionResult<FutbolistaResponse> ObtenerPorId(int id)

@@ -9,7 +9,8 @@ public class UsuarioService
 {
     private readonly IUsuarioRepository repository;
 
-    public UsuarioService(IUsuarioRepository repository)
+    public 
+    UsuarioService(IUsuarioRepository repository)
     {
         this.repository = repository;
     }

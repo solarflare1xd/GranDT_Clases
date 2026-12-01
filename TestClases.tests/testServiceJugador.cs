@@ -44,6 +44,30 @@ namespace GranDT_api.Tests
         }
 
         [Fact]
+        public void AgregarJugadorDuplicadoLanzaConflictoDeRecurso()
+        {
+            var service = new JugadorService(new FakeJugadorRepository());
+            var jugador = new Futbolista
+            {
+                IdJugador = 1,
+                Nombre = "Lionel",
+                Apellido = "Messi",
+                FechaNacimiento = new DateOnly(1987, 6, 24)
+            };
+
+            service.Agregar(jugador);
+            var duplicado = new Futbolista
+            {
+                IdJugador = 2,
+                Nombre = " lionel ",
+                Apellido = "MESSI",
+                FechaNacimiento = new DateOnly(1987, 6, 24)
+            };
+
+            Assert.Throws<ResourceConflictException>(() => service.Agregar(duplicado));
+        }
+
+        [Fact]
         public void TestObtenerJugadorPorIdExistente()
         {
             var repository = new FakeJugadorRepository();

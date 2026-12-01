@@ -14,6 +14,8 @@ jugadorrepositorios
 
 jugador
 
+OTRA CONSJLTA
+
 puntuacioncontroller
 
 puntuacionservice

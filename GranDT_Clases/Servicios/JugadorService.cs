@@ -1,3 +1,4 @@
+using GranDT_Clases;
 using GranDT_Clases.IRepos;
 
 
@@ -33,40 +34,45 @@ public class JugadorService
 
         return repository.ObtenerPorNombre(nombre.Trim());
     }
-
-    public Futbolista Agregar(Futbolista futbolista)
-    {
-        return repository.Agregar(futbolista);
-    }
+    
+public Futbolista Agregar(Futbolista futbolista)
+{
+    
+    ValidarNoDuplicado(futbolista);
+    return repository.Agregar(futbolista);
+}
 
     public Futbolista Agregar(
-        string nombre,
-        string apellido,
-        string? apodo,
-        decimal precio,
-        DateOnly fechaNacimiento,
-        int? idEquipo,
-        int idPosicion)
-    {
-        if (fechaNacimiento == default || fechaNacimiento > DateOnly.FromDateTime(DateTime.UtcNow))
-            throw new ArgumentException("La fecha de nacimiento debe ser válida y no futura.");
-        if (precio <= 0)
-            throw new ArgumentException("La cotización debe ser mayor que cero.");
+    string nombre,
+    string apellido,
+    string? apodo,
+    decimal precio,
+    DateOnly fechaNacimiento,
+    int? idEquipo,
+    int idPosicion)
+{
+    if (fechaNacimiento == default || fechaNacimiento > DateOnly.FromDateTime(DateTime.UtcNow))
+        throw new ArgumentException("La fecha de nacimiento debe ser válida y no futura.");
 
-        return repository.Agregar(new Futbolista
-        {
-            Nombre = nombre.Trim(),
-            Apellido = apellido.Trim(),
-            Apodo = apodo?.Trim(),
-            Precio = precio,
-            FechaNacimiento = fechaNacimiento,
-            IdEquipo = idEquipo,
-            Posicion = new Posicion { IdPosicion = idPosicion }
-        });
-    }
+    if (precio <= 0)
+        throw new ArgumentException("La cotización debe ser mayor que cero.");
+
+    
+    return Agregar(new Futbolista
+    {
+        Nombre = nombre.Trim(),
+        Apellido = apellido.Trim(),
+        Apodo = apodo?.Trim(),
+        Precio = precio,
+        FechaNacimiento = fechaNacimiento,
+        IdEquipo = idEquipo,
+        Posicion = new Posicion { IdPosicion = idPosicion }
+    });
+}
 
     public Futbolista? Actualizar(Futbolista futbolista)
     {
+        ValidarNoDuplicado(futbolista, futbolista.IdJugador);
         return repository.Actualizar(futbolista);
     }
 
@@ -83,6 +89,18 @@ public class JugadorService
         futbolista.IdEquipo = idEquipo;
         return repository.Actualizar(futbolista);
     }
+private void ValidarNoDuplicado(Futbolista nuevo, int? idExcluir = null)
+{
+    var existe = repository.ObtenerTodos().Any(f =>
+        f.IdJugador != idExcluir &&
+        string.Equals(f.Nombre?.Trim(), nuevo.Nombre?.Trim(), StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(f.Apellido?.Trim(), nuevo.Apellido?.Trim(), StringComparison.OrdinalIgnoreCase) &&
+        f.FechaNacimiento == nuevo.FechaNacimiento);
+
+    if (existe)
+        throw new ResourceConflictException(
+            $"Ya existe un futbolista {nuevo.Nombre} {nuevo.Apellido} con esa fecha de nacimiento.");
+}
 
     public bool Eliminar(int id)
     {

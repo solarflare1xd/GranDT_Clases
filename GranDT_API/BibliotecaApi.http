@@ -1,6 +1,86 @@
-@BibliotecaApi_HostAddress = http://localhost:5155
+@baseUrl = http://localhost:5155
+@email = gran-dt-demo-{{$guid}}@example.com
+@password = PruebaLocal123!
 
-GET {{BibliotecaApi_HostAddress}}/weatherforecast/
+### 1. Crear usuario de prueba
+# @name crearUsuario
+POST {{baseUrl}}/api/usuarios
+Content-Type: application/json
+
+{
+  "nombre": "Prueba",
+  "apellido": "GranDT",
+  "email": "{{email}}",
+  "nacimiento": "2000-01-15",
+  "password": "{{password}}"
+}
+
+### 2. Crear plantilla con la formación titular del seed
+# IDs del seed de doc/04 Inserts.sql: 1 arquero, 3-6 defensores,
+# 7-10 mediocampistas y 11-12 delanteros.
+# @name crearPlantilla
+POST {{baseUrl}}/api/usuarios/{{email}}/plantillas
+Content-Type: application/json
+
+{
+  "presupuesto": 50000000,
+  "titulares": [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+  "suplentes": []
+}
+
+### 3. Incorporar el segundo arquero como suplente
+# @name agregarSuplente
+POST {{baseUrl}}/api/plantillas/{{crearPlantilla.response.body.$.idPlantilla}}/jugadores
+Content-Type: application/json
+
+{
+  "idJugador": 2,
+  "numero": 12,
+  "esSuplente": true
+}
+
+### 4. Actualizar la cotización de un futbolista
+# @name actualizarCotizacion
+PUT {{baseUrl}}/api/futbolistas/3
+Content-Type: application/json
+
+{
+  "precio": 1850000,
+  "idEquipo": 1
+}
+
+### 5. Cambiar la condición intercambiando titular y suplente de la misma posición
+# El intercambio atómico conserva la formación completa.
+# @name intercambiarTitularSuplente
+PATCH {{baseUrl}}/api/PlantillaJugador/{{crearPlantilla.response.body.$.idPlantilla}}/intercambiar-titulares
+Content-Type: application/json
+
+{
+  "idJugadorTitular": 1,
+  "idJugadorSuplente": 2
+}
+
+### 6. Confirmar que el arquero suplente pasó a titular
+GET {{baseUrl}}/api/PlantillaJugador/{{crearPlantilla.response.body.$.idPlantilla}}/2
 Accept: application/json
 
-###
+### 7. Registrar la puntuación del futbolista ahora titular
+# Se usa la fecha 2 para no chocar con los puntajes de la fecha 1 del seed.
+# @name crearPuntuacion
+POST {{baseUrl}}/api/futbolistas/2/puntuaciones
+Content-Type: application/json
+
+{
+  "idPuntuacion": "DEMO-{{$guid}}",
+  "fecha": 2,
+  "puntaje": 8.5,
+  "idJugador": 2
+}
+
+### 8. Consultar el puntaje de la plantilla para la fecha 2 (esperado: 8.5)
+GET {{baseUrl}}/api/plantillas/{{crearPlantilla.response.body.$.idPlantilla}}/puntaje?fecha=2
+Accept: application/json
+
+### 9. Consultar la validez de la plantilla (esperado: esValida=true y errores=[])
+GET {{baseUrl}}/api/plantillas/{{crearPlantilla.response.body.$.idPlantilla}}/validacion
+Accept: application/json

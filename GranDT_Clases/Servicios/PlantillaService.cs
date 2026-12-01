@@ -189,32 +189,43 @@ public class PlantillaService
     }
 
     public Plantilla? CrearCompletaParaUsuario(
-        string email,
-        decimal presupuesto,
-        IReadOnlyCollection<int> titulares,
-        IReadOnlyCollection<int> suplentes)
-    {
-        if (usuarioService == null)
-            throw new InvalidOperationException("No está configurada la validación del usuario.");
+    string email,
+    decimal presupuesto,
+    IReadOnlyCollection<int> titulares,
+    IReadOnlyCollection<int> suplentes)
+{
+    if (usuarioService == null)
+        throw new InvalidOperationException("No está configurada la validación del usuario.");
 
-        if (usuarioService.ObtenerPor(email) == null)
-            return null;
+    if (string.IsNullOrWhiteSpace(email))
+        throw new ArgumentException("El email es obligatorio.", nameof(email));
 
-        var nuevaPlantilla = CrearCompleta(email, presupuesto, CrearIntegrantes(titulares, suplentes));
-        return ObtenerCompletaPorId(nuevaPlantilla.IdPlantilla) ?? nuevaPlantilla;
-    }
+    email = email.Trim();
 
-    public List<Plantilla>? ObtenerTodasDeUsuario(string email)
-    {
-        if (usuarioService == null)
-            throw new InvalidOperationException("No está configurada la validación del usuario.");
+    // Único punto que produce el 404: el usuario no existe
+    if (usuarioService.ObtenerPor(email) == null)
+        return null;
 
-        if (usuarioService.ObtenerPor(email) == null)
-            return null;
+    var nuevaPlantilla = CrearCompleta(email, presupuesto, CrearIntegrantes(titulares, suplentes));
+    return ObtenerCompletaPorId(nuevaPlantilla.IdPlantilla) ?? nuevaPlantilla;
+}
 
-        var plantilla = ObtenerPorUsuario(email);
-        return plantilla == null ? new List<Plantilla>() : new List<Plantilla> { plantilla };
-    }
+public List<Plantilla>? ObtenerTodasDeUsuario(string email)
+{
+    if (usuarioService == null)
+        throw new InvalidOperationException("No está configurada la validación del usuario.");
+
+    if (string.IsNullOrWhiteSpace(email))
+        throw new ArgumentException("El email es obligatorio.", nameof(email));
+
+    email = email.Trim();
+
+    if (usuarioService.ObtenerPor(email) == null)
+        return null;
+
+    var plantilla = ObtenerPorUsuario(email);
+    return plantilla == null ? new List<Plantilla>() : new List<Plantilla> { plantilla };
+}
 
     public decimal PuntajeFecha(Plantilla plantilla, int fecha)
     {

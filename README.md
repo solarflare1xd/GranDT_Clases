@@ -42,6 +42,12 @@ dotnet run --project .\GranDT_API\BibliotecaApi.csproj
 
 Con el perfil de desarrollo, Scalar queda disponible en <http://localhost:5155/scalar/v1> y el documento OpenAPI en <http://localhost:5155/openapi/v1.json>. Mantené la variable de entorno configurada en la misma terminal donde ejecutás la API.
 
+## Recorrido HTTP reproducible
+
+Con la API en ejecución y la base cargada mediante `doc\04 Inserts.sql`, abrí `GranDT_API\BibliotecaApi.http` en Visual Studio o VS Code con la extensión REST Client. Ejecutá las solicitudes numeradas en orden; el archivo crea un usuario con email único y reutiliza el ID de la plantilla creada. El recorrido crea la plantilla titular, agrega un suplente, cambia titular/suplente de la misma posición, actualiza una cotización, registra una puntuación y consulta el puntaje y la validez.
+
+La colección usa los IDs del seed: arquero `1`, defensores `3` a `6`, mediocampistas `7` a `10`, delanteros `11` y `12`, y arquero suplente `2`. Volvé a ejecutar `01 DDL Grandt.sql` y los scripts de preparación de base si esos IDs no corresponden a los datos iniciales. La solicitud de puntaje debe devolver `8.5`; la de validación debe devolver `esValida: true` y `errores: []`.
+
 ## Ejecutar las pruebas
 
 Las pruebas de integración usan MySQL y el esquema, triggers y procedimientos preparados arriba. En otra sesión de PowerShell, configurá la misma cadena de conexión y ejecutá:
