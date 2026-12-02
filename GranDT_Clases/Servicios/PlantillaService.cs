@@ -45,11 +45,6 @@ public class PlantillaService
         return repository.ObtenerCompletaPorId(id);
     }
 
-    public Plantilla? ObtenerPorUsuario(string email)
-    {
-        return repository.ObtenerPorUsuario(email);
-    }
-
     public Plantilla Agregar(Plantilla plantilla)
     {
         return repository.Agregar(plantilla);
@@ -223,8 +218,7 @@ public List<Plantilla>? ObtenerTodasDeUsuario(string email)
     if (usuarioService.ObtenerPor(email) == null)
         return null;
 
-    var plantilla = ObtenerPorUsuario(email);
-    return plantilla == null ? new List<Plantilla>() : new List<Plantilla> { plantilla };
+    return repository.ObtenerTodasDeUsuario(email);
 }
 
     public decimal PuntajeFecha(Plantilla plantilla, int fecha)

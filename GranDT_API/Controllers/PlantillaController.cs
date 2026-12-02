@@ -66,14 +66,14 @@ public class PlantillaController : ControllerBase
     }
 
     [HttpGet("usuario/{email}")]
-    public ActionResult<Plantilla> ObtenerPorUsuario(string email)
+    public ActionResult<List<Plantilla>> ObtenerPorUsuario(string email)
     {
-        var plantilla = service.ObtenerPorUsuario(email);
+        var plantillas = service.ObtenerTodasDeUsuario(email);
 
-        if (plantilla == null)
+        if (plantillas == null)
             return NotFound();
 
-        return Ok(plantilla);
+        return Ok(plantillas);
     }
 
     [HttpPost]

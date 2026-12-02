@@ -1,4 +1,5 @@
 using GranDT_Clases;
+using GranDT_Clases.Servicios;
 using GranDT_Clases.Services;
 using Xunit;
 using System.Collections.Generic;
@@ -145,6 +146,30 @@ namespace GranDT_api.Tests
             Assert.Empty(plantilla.Jugadores);
             Assert.Empty(plantilla.Jugadores_sup);
             Assert.Equal(1, plantilla.IdPlantilla);
+        }
+
+        [Fact]
+        public void CrearCompletaParaUsuarioPermiteVariasPlantillas()
+        {
+            const string email = "usuario@example.com";
+            var plantillas = new FakePlantillaRepository();
+            var usuarios = new FakeUsuarioRepository();
+            usuarios.Agregar(new Usuario { Email = email });
+            var service = new PlantillaService(
+                plantillas,
+                new FakeJugadorRepository(),
+                new UsuarioService(usuarios));
+
+            var primera = service.CrearCompletaParaUsuario(email, 100, Array.Empty<int>(), Array.Empty<int>());
+            var segunda = service.CrearCompletaParaUsuario(email, 200, Array.Empty<int>(), Array.Empty<int>());
+            var delUsuario = service.ObtenerTodasDeUsuario(email);
+
+            Assert.NotNull(primera);
+            Assert.NotNull(segunda);
+            Assert.NotNull(delUsuario);
+            Assert.Equal(2, delUsuario.Count);
+            Assert.Contains(delUsuario, plantilla => plantilla.IdPlantilla == primera.IdPlantilla);
+            Assert.Contains(delUsuario, plantilla => plantilla.IdPlantilla == segunda.IdPlantilla);
         }
 
         [Fact]

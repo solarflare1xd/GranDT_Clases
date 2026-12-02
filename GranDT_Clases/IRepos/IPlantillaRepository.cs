@@ -7,7 +7,7 @@ public interface IPlantillaRepository
     Plantilla? ObtenerCompletaPorId(int idPlantilla) => ObtenerPorId(idPlantilla);
     Plantilla Agregar(Plantilla plantilla);
     bool Eliminar(int idPlantilla);
-    Plantilla? ObtenerPorUsuario(string email) => null;
+    List<Plantilla> ObtenerTodasDeUsuario(string email);
     Plantilla CrearCompleta(Plantilla plantilla, IReadOnlyCollection<PlantillaJugador> integrantes)
     {
         throw new NotSupportedException("El repositorio no permite crear plantillas completas.");

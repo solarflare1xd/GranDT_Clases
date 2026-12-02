@@ -58,7 +58,6 @@ namespace GranDT_Clases.Repositories
             
             try
             {
-                int? idPlantilla = usuario.PlantillaUsuario?.IdPlantilla;
                 var parametros = new DynamicParameters();
                 parametros.Add("p_Email", usuario.Email);
                 parametros.Add("p_Nombre", usuario.Nombre);
@@ -66,7 +65,6 @@ namespace GranDT_Clases.Repositories
                 parametros.Add("p_Nacimiento", usuario.Nacimiento.ToDateTime(TimeOnly.MinValue), DbType.Date);
                 parametros.Add("p_Password", usuario.Password);
                 parametros.Add("p_EsAdministrador", usuario.EsAdministrador);
-                parametros.Add("p_IdPlantilla", idPlantilla);
 
                 db.Execute(
                     "sp_AgregarUsuario",

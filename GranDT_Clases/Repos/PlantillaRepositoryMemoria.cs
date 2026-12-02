@@ -12,6 +12,15 @@ namespace GranDT_Clases.Repositories
     {
         private readonly Conexion _conexionBD;
 
+        private sealed class PuntuacionDePlantilla
+        {
+            public int IdPlantilla { get; set; }
+            public string IdPuntuacion { get; set; } = string.Empty;
+            public int Fecha { get; set; }
+            public decimal Puntaje { get; set; }
+            public int IdJugador { get; set; }
+        }
+
         public PlantillaRepositoryMemoria()
         {
             _conexionBD = new Conexion();
@@ -214,8 +223,8 @@ namespace GranDT_Clases.Repositories
             {
                 using var transaccion = db.BeginTransaction();
                 plantilla.IdPlantilla = db.QuerySingle<int>(
-                    "sp_AgregarPlantilla",
-                    new { p_Presupuesto = plantilla.Presupuesto },
+                    "sp_AgregarPlantillaParaUsuario",
+                    new { p_Presupuesto = plantilla.Presupuesto, p_Email = email },
                     transaccion,
                     commandType: CommandType.StoredProcedure);
 
@@ -233,26 +242,6 @@ namespace GranDT_Clases.Repositories
                         },
                         transaccion,
                         commandType: CommandType.StoredProcedure);
-                }
-
-                var filasUsuario = db.Execute(
-                    """
-                    UPDATE Usuario
-                    SET IdPlantilla = @IdPlantilla
-                    WHERE Email = @Email AND IdPlantilla IS NULL
-                    """,
-                    new { IdPlantilla = plantilla.IdPlantilla, Email = email },
-                    transaccion);
-
-                if (filasUsuario == 0)
-                {
-                    var existeUsuario = db.QuerySingle<int>(
-                        "SELECT COUNT(*) FROM Usuario WHERE Email = @Email",
-                        new { Email = email },
-                        transaccion);
-                    if (existeUsuario == 0)
-                        throw new KeyNotFoundException($"No existe el usuario {email}.");
-                    throw new ResourceConflictException("El usuario ya tiene una plantilla.");
                 }
 
                 var cantidadTitulares = db.QuerySingle<int>(
@@ -282,7 +271,7 @@ namespace GranDT_Clases.Repositories
             }
         }
 
-        public Plantilla? ObtenerPorUsuario(string email)
+        public List<Plantilla> ObtenerTodasDeUsuario(string email)
         {
             var db = _conexionBD.establecerconexion();
 
@@ -293,11 +282,8 @@ namespace GranDT_Clases.Repositories
                     new { p_Email = email },
                     commandType: CommandType.StoredProcedure);
 
-                var plantilla = resultados.ReadFirstOrDefault<Plantilla>();
-                if (plantilla == null)
-                {
-                    return null;
-                }
+                var plantillas = resultados.Read<Plantilla>().ToList();
+                var plantillasPorId = plantillas.ToDictionary(plantilla => plantilla.IdPlantilla);
 
                 var miembros = resultados.Read<PlantillaJugador, Futbolista, Posicion, PlantillaJugador>(
                     (miembro, jugador, posicion) =>
@@ -309,25 +295,17 @@ namespace GranDT_Clases.Repositories
                     },
                     splitOn: "IdJugador,IdPosicion").ToList();
 
-                var puntuaciones = resultados.Read<Puntuacion>().ToList();
-                var jugadores = miembros
-                    .Where(miembro => miembro.Futbolista != null)
-                    .ToDictionary(miembro => miembro.IdJugador, miembro => miembro.Futbolista!);
-
-                foreach (var puntuacion in puntuaciones)
-                {
-                    if (jugadores.TryGetValue(puntuacion.IdJugador, out var jugador))
-                    {
-                        jugador.HistorialPuntajes.Add(puntuacion);
-                    }
-                }
+                var jugadores = new Dictionary<(int IdPlantilla, int IdJugador), Futbolista>();
 
                 foreach (var miembro in miembros)
                 {
-                    if (miembro.Futbolista == null)
+                    if (miembro.Futbolista == null
+                        || !plantillasPorId.TryGetValue(miembro.IdPlantilla, out var plantilla))
                     {
                         continue;
                     }
+
+                    jugadores.Add((miembro.IdPlantilla, miembro.IdJugador), miembro.Futbolista);
 
                     if (miembro.EsSuplente)
                     {
@@ -339,7 +317,22 @@ namespace GranDT_Clases.Repositories
                     }
                 }
 
-                return plantilla;
+                var puntuaciones = resultados.Read<PuntuacionDePlantilla>();
+                foreach (var puntuacion in puntuaciones)
+                {
+                    if (jugadores.TryGetValue((puntuacion.IdPlantilla, puntuacion.IdJugador), out var jugador))
+                    {
+                        jugador.HistorialPuntajes.Add(new Puntuacion
+                        {
+                            IdPuntuacion = puntuacion.IdPuntuacion,
+                            Fecha = puntuacion.Fecha,
+                            Puntaje = puntuacion.Puntaje,
+                            IdJugador = puntuacion.IdJugador
+                        });
+                    }
+                }
+
+                return plantillas;
             }
             finally
             {

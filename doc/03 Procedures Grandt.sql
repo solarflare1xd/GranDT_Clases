@@ -11,6 +11,7 @@ DROP PROCEDURE IF EXISTS sp_EliminarJugador;
 DROP PROCEDURE IF EXISTS sp_ObtenerTodasPlantillas;
 DROP PROCEDURE IF EXISTS sp_ObtenerPlantillaPorId;
 DROP PROCEDURE IF EXISTS sp_AgregarPlantilla;
+DROP PROCEDURE IF EXISTS sp_AgregarPlantillaParaUsuario;
 DROP PROCEDURE IF EXISTS sp_ValidarPlantilla;
 DROP PROCEDURE IF EXISTS sp_ObtenerPlantillaPorUsuario;
 DROP PROCEDURE IF EXISTS sp_EliminarPlantilla;
@@ -206,6 +207,17 @@ BEGIN
     SELECT LAST_INSERT_ID();
 END //
 
+CREATE PROCEDURE sp_AgregarPlantillaParaUsuario(
+    IN p_Presupuesto DECIMAL(18, 2),
+    IN p_Email VARCHAR(100)
+)
+BEGIN
+    INSERT INTO Plantilla (Presupuesto, Email)
+    VALUES (p_Presupuesto, p_Email);
+
+    SELECT LAST_INSERT_ID();
+END //
+
 CREATE PROCEDURE sp_ValidarPlantilla(
     IN p_IdPlantilla INT
 )
@@ -258,26 +270,28 @@ CREATE PROCEDURE sp_ObtenerPlantillaPorUsuario(
 )
 BEGIN
     SELECT p.IdPlantilla, p.Presupuesto, 20 AS CantidadMaximaJugadores
-    FROM Usuario u
-    INNER JOIN Plantilla p ON p.IdPlantilla = u.IdPlantilla
-    WHERE u.Email = p_Email;
+    FROM Plantilla p
+    WHERE p.Email = p_Email
+    ORDER BY p.IdPlantilla;
 
     SELECT
-        pj.IdPlantilla, pj.IdJugador, pj.Numero, pj.EsSuplente,
+        pj.IdPlantilla, pj.Numero, pj.EsSuplente,
+        j.IdJugador,
         j.Nombre, j.Apellido, j.Apodo, j.Precio, j.FechaNacimiento,
         pos.IdPosicion, pos.Nombre
-    FROM Usuario u
-    INNER JOIN PlantillaJugador pj ON pj.IdPlantilla = u.IdPlantilla
+    FROM Plantilla p
+    INNER JOIN PlantillaJugador pj ON pj.IdPlantilla = p.IdPlantilla
     INNER JOIN Jugador j ON j.IdJugador = pj.IdJugador
     LEFT JOIN Posicion pos ON pos.IdPosicion = j.IdPosicion
-    WHERE u.Email = p_Email
-    ORDER BY pj.EsSuplente, pos.IdPosicion, j.Apellido, j.Nombre;
+    WHERE p.Email = p_Email
+    ORDER BY pj.IdPlantilla, pj.EsSuplente, pos.IdPosicion, j.Apellido, j.Nombre;
 
-    SELECT p.IdJugador, p.Fecha, p.Puntaje
-    FROM Usuario u
-    INNER JOIN PlantillaJugador pj ON pj.IdPlantilla = u.IdPlantilla
+    SELECT pj.IdPlantilla, p.IdPuntuacion, p.Fecha, p.Puntaje, p.IdJugador
+    FROM Plantilla pl
+    INNER JOIN PlantillaJugador pj ON pj.IdPlantilla = pl.IdPlantilla
     INNER JOIN Puntuacion p ON p.IdJugador = pj.IdJugador
-    WHERE u.Email = p_Email;
+    WHERE pl.Email = p_Email
+    ORDER BY pj.IdPlantilla, p.IdJugador, p.Fecha;
 END //
 
 -- Eliminar una plantilla
@@ -418,7 +432,7 @@ END //
 -- Obtener todos los usuarios
 CREATE PROCEDURE sp_ObtenerTodosUsuarios()
 BEGIN
-    SELECT Email, Nombre, Apellido, Nacimiento, EsAdministrador, IdPlantilla 
+    SELECT Email, Nombre, Apellido, Nacimiento, EsAdministrador
     FROM Usuario;
 END //
 
@@ -427,7 +441,7 @@ CREATE PROCEDURE sp_ObtenerUsuarioPorEmail(
     IN p_Email VARCHAR(100)
 )
 BEGIN
-    SELECT Email, Nombre, Apellido, Nacimiento, EsAdministrador, IdPlantilla 
+    SELECT Email, Nombre, Apellido, Nacimiento, EsAdministrador
     FROM Usuario 
     WHERE Email = p_Email;
 END //
@@ -439,12 +453,11 @@ CREATE PROCEDURE sp_AgregarUsuario(
     IN p_Apellido VARCHAR(50),
     IN p_Nacimiento DATE,
     IN p_Password CHAR(64),
-    IN p_EsAdministrador BIT,
-    IN p_IdPlantilla INT
+    IN p_EsAdministrador BIT
 )
 BEGIN
-    INSERT INTO Usuario (Email, Nombre, Apellido, Nacimiento, Password, EsAdministrador, IdPlantilla) 
-    VALUES (p_Email, p_Nombre, p_Apellido, p_Nacimiento, p_Password, p_EsAdministrador, p_IdPlantilla);
+    INSERT INTO Usuario (Email, Nombre, Apellido, Nacimiento, Password, EsAdministrador)
+    VALUES (p_Email, p_Nombre, p_Apellido, p_Nacimiento, p_Password, p_EsAdministrador);
 END //
 
 -- =========================================

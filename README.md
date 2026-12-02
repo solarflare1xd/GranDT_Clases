@@ -31,6 +31,8 @@ El script crea `grandt_app` con todos los permisos sobre `GranDT.*` y `Usuario` 
 
 Si necesitás actualizar una base existente que tenga una definición antigua de `Plantilla.Presupuesto`, revisá `doc\06 Migrar presupuesto.sql`; luego volvé a ejecutar los scripts de triggers y procedimientos. No ejecutes el DDL desde cero si necesitás conservar datos.
 
+Para permitir varias plantillas por usuario en una base existente, ejecutá `doc\07 Migrar plantillas por usuario.sql` una sola vez y luego volvé a ejecutar `doc\03 Procedures Grandt.sql`. La migración conserva la asociación de las plantillas existentes. En una base nueva, este modelo ya está definido en `doc\01 DDL Grandt.sql`.
+
 ## Configurar y ejecutar la API
 
 Desde PowerShell, en la raíz del repositorio, configurá la conexión en la sesión actual. Usá la contraseña que asignaste a `grandt_app`:

@@ -55,6 +55,7 @@ CREATE TABLE Jugador (
 CREATE TABLE Plantilla (
     IdPlantilla INT AUTO_INCREMENT,
     Presupuesto DECIMAL(18, 2) NOT NULL,
+    Email VARCHAR(100),
     
     -- PK
     CONSTRAINT PK_Plantilla PRIMARY KEY (IdPlantilla)
@@ -70,14 +71,14 @@ CREATE TABLE Usuario (
     Nacimiento DATE NOT NULL,
     Password CHAR(64) NOT NULL,
     EsAdministrador BIT NOT NULL DEFAULT 0,
-    IdPlantilla INT UNIQUE,
 
     -- PK
-    CONSTRAINT PK_Usuario PRIMARY KEY (Email),
-    
-    -- FK (Conexiones)
-    CONSTRAINT FK_Usuario_Plantilla FOREIGN KEY (IdPlantilla) REFERENCES Plantilla(IdPlantilla) ON DELETE SET NULL
+    CONSTRAINT PK_Usuario PRIMARY KEY (Email)
 );
+
+ALTER TABLE Plantilla
+    ADD CONSTRAINT FK_Plantilla_Usuario
+    FOREIGN KEY (Email) REFERENCES Usuario(Email) ON DELETE SET NULL;
 
 -- =========================================
 -- 6. PLANTILLA JUGADOR

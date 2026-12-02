@@ -66,6 +66,7 @@ internal sealed class FakeJugadorRepository : IJugadorRepository
 internal sealed class FakePlantillaRepository : IPlantillaRepository
 {
     private readonly Dictionary<int, Plantilla> plantillas = new();
+    private readonly Dictionary<int, string> propietarios = new();
 
     public List<Plantilla> ObtenerTodos()
     {
@@ -88,6 +89,24 @@ internal sealed class FakePlantillaRepository : IPlantillaRepository
         plantilla.IdPlantilla = plantillas.Count + 1;
         plantillas[plantilla.IdPlantilla] = plantilla;
         return plantilla;
+    }
+
+    public Plantilla CrearCompleta(
+        string email,
+        Plantilla plantilla,
+        IReadOnlyCollection<PlantillaJugador> integrantes)
+    {
+        CrearCompleta(plantilla, integrantes);
+        propietarios[plantilla.IdPlantilla] = email;
+        return plantilla;
+    }
+
+    public List<Plantilla> ObtenerTodasDeUsuario(string email)
+    {
+        return plantillas.Values
+            .Where(plantilla => propietarios.TryGetValue(plantilla.IdPlantilla, out var propietario)
+                && propietario == email)
+            .ToList();
     }
 
     public bool Eliminar(int id)

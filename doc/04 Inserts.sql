@@ -40,9 +40,12 @@ INSERT INTO Plantilla (Presupuesto) VALUES (99999999.99);
 SET @IdPlantillaLucas = LAST_INSERT_ID();
 
 -- 4. USUARIO
-INSERT INTO Usuario (Email, Nombre, Apellido, Nacimiento, Password, EsAdministrador, IdPlantilla) VALUES 
-('mateo.caba@email.com', 'Mateo', 'Rossi', '2004-05-14', SHA2('bocacampeon123', 256), 0, @IdPlantillaMateo),
-('lucas.mza@email.com', 'Lucas', 'Fernandez', '2001-11-25', SHA2('millonario987', 256), 0, @IdPlantillaLucas);
+INSERT INTO Usuario (Email, Nombre, Apellido, Nacimiento, Password, EsAdministrador) VALUES
+('mateo.caba@email.com', 'Mateo', 'Rossi', '2004-05-14', SHA2('bocacampeon123', 256), 0),
+('lucas.mza@email.com', 'Lucas', 'Fernandez', '2001-11-25', SHA2('millonario987', 256), 0);
+
+UPDATE Plantilla SET Email = 'mateo.caba@email.com' WHERE IdPlantilla = @IdPlantillaMateo;
+UPDATE Plantilla SET Email = 'lucas.mza@email.com' WHERE IdPlantilla = @IdPlantillaLucas;
 
 -- 5. PLANTILLA JUGADOR
 INSERT INTO PlantillaJugador (IdPlantilla, IdJugador, Numero, EsSuplente) VALUES 
