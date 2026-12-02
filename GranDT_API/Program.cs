@@ -1,3 +1,4 @@
+using GranDT_api.Controllers;
 using GranDT_Clases.IRepos;
 using GranDT_Clases.Models;
 using GranDT_Clases.Repositories;
@@ -7,7 +8,11 @@ using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = _ => ApiErrors.ToValidationActionResult();
+    });
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 

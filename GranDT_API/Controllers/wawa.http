@@ -38,7 +38,7 @@ POST {{baseUrl}}/api/futbolistas
 Content-Type: {{contentType}}
 
 {
-  "Nombre": "Julián ",
+  "Nombre": "Jul",
   "Apellido": "Álvarez",
   "Apodo": "pepito",
   "Precio": 1,
@@ -84,9 +84,9 @@ POST {{baseUrl}}/api/usuarios
 Content-Type: {{contentType}}
 
 {
-  "nombre": "Martín ",
+  "nombre": "Mar ",
   "Apellido": "Gómez",
-  "email": "martin.gomez@example.com",
+  "email": "mar.gomez@example.com",
   "Nacimiento": "1995-04-20",
   "password": "PasswordSegura123!"
 }
@@ -126,10 +126,10 @@ POST {{baseUrl}}/api/futbolistas/{{IdJugador}}/puntuaciones
 Content-Type: {{contentType}}
 
 {
-  "IdPuntuacion": "1",
-  "Fecha": 3 ,
-  "Puntaje": 4,
-  "IdJugador": 1
+  "IdPuntuacion": "9",
+  "Fecha": 4 ,
+  "Puntaje": 2,
+  "IdJugador": 9
 }
 
 ### [Caso de error - 400 Bad Request] Puntuación inválida
@@ -185,6 +185,7 @@ POST {{baseUrl}}/api/usuarios/{{Email}}/plantillas
 Content-Type: {{contentType}}
 
 {
+  
   "Presupuesto": 10000000000000,
   "Titulares": [4,5],
   "Suplentes": [1,3]
@@ -220,7 +221,7 @@ POST {{baseUrl}}/api/plantillas/{{plantillaId}}/jugadores
 Content-Type: {{contentType}}
 
 {
-  "IdJugador": 33,
+  "IdJugador": 31,
   "Numero": 5,
   "EsSuplente": true
 }
@@ -250,7 +251,7 @@ POST {{baseUrl}}/api/plantillas/{{plantillaId}}/jugadores
 Content-Type: {{contentType}}
 
 {
-  "IdJugador": 1,
+  "IdJugador": 33,
   "Numero": 1,
   "EsSuplente": true
 }
@@ -287,3 +288,5 @@ Accept: {{contentType}}
 ### [404 Not Found] Plantilla inexistente
 GET {{baseUrl}}/api/plantillas/999999/puntaje?fecha={{fecha}}
 Accept: {{contentType}}
+
+

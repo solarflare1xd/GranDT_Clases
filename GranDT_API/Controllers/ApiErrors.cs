@@ -6,6 +6,9 @@ namespace GranDT_api.Controllers;
 
 internal static class ApiErrors
 {
+    public static IActionResult ToValidationActionResult() =>
+        ToActionResult(new ArgumentException("Los datos enviados no son válidos."));
+
     public static bool IsKnown(Exception error) =>
         error is ArgumentException
         or KeyNotFoundException
