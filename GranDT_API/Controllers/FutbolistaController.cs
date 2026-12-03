@@ -23,7 +23,7 @@ public class FutbolistaController : ControllerBase
     [HttpGet]
 public ActionResult<List<FutbolistaResponse>> ObtenerTodos([FromQuery] string? nombre)
 {
-    // Tolera ids repetidos para que no reviente con un 500
+    
     var equipos = equipoService.ObtenerTodos()
         .GroupBy(equipo => equipo.IdEquipo)
         .ToDictionary(grupo => grupo.Key, grupo => grupo.First().Nombre);

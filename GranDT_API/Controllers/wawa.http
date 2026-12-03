@@ -38,11 +38,11 @@ POST {{baseUrl}}/api/futbolistas
 Content-Type: {{contentType}}
 
 {
-  "Nombre": "Jul",
+  "Nombre": "Julián",
   "Apellido": "Álvarez",
   "Apodo": "pepito",
   "Precio": 1,
-  "FechaNacimiento":"1995-04-20",
+  "FechaNacimiento":"2005-04-20",
   "IdPosicion": 3,
   "IdEquipo": 2
 }
@@ -84,9 +84,9 @@ POST {{baseUrl}}/api/usuarios
 Content-Type: {{contentType}}
 
 {
-  "nombre": "Mar ",
+  "nombre": "Martinnnn",
   "Apellido": "Gómez",
-  "email": "mar.gomez@example.com",
+  "email": "mar.gomez2@example.com",
   "Nacimiento": "1995-04-20",
   "password": "PasswordSegura123!"
 }
@@ -183,6 +183,8 @@ Accept: {{contentType}}
 ### Crear plantilla para un usuario (esperado: 201 Created)
 POST {{baseUrl}}/api/usuarios/{{Email}}/plantillas
 Content-Type: {{contentType}}
+
+
 
 {
   
