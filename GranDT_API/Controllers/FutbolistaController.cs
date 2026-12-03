@@ -48,7 +48,7 @@ public ActionResult<List<FutbolistaResponse>> ObtenerTodos([FromQuery] string? n
     {
         var futbolista = jugadorService.ObtenerPorId(id);
         if (futbolista == null)
-            return NotFound();
+            return ApiErrors.ToNotFoundActionResult("No se encontró el futbolista.");
 
         return Ok(ConEquipo(futbolista));
     }
@@ -81,7 +81,9 @@ public ActionResult<List<FutbolistaResponse>> ObtenerTodos([FromQuery] string? n
         try
         {
             var actualizado = jugadorService.Actualizar(id, request.Precio, request.IdEquipo);
-            return actualizado == null ? NotFound() : Ok(ConEquipo(actualizado));
+            return actualizado == null
+                ? ApiErrors.ToNotFoundActionResult("No se encontró el futbolista.")
+                : Ok(ConEquipo(actualizado));
         }
         catch (Exception error) when (ApiErrors.IsKnown(error))
         {
@@ -95,7 +97,7 @@ public ActionResult<List<FutbolistaResponse>> ObtenerTodos([FromQuery] string? n
         try
         {
             if (!jugadorService.Eliminar(id))
-                return NotFound();
+                return ApiErrors.ToNotFoundActionResult("No se encontró el futbolista.");
 
             return NoContent();
         }

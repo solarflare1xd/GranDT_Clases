@@ -28,7 +28,7 @@ public class PosicionController : ControllerBase
         var posicion = service.ObtenerPorId(id);
 
         if (posicion == null)
-            return NotFound();
+            return ApiErrors.ToNotFoundActionResult("No se encontró la posición.");
 
         return Ok(posicion);
     }
@@ -54,7 +54,7 @@ public class PosicionController : ControllerBase
         try
         {
             if (!service.Eliminar(id))
-                return NotFound();
+                return ApiErrors.ToNotFoundActionResult("No se encontró la posición.");
 
             return NoContent();
         }

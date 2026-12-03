@@ -29,7 +29,7 @@ public class UsuarioController : ControllerBase
         var usuario = service.ObtenerPor(email);
 
         if (usuario == null)
-            return NotFound();
+            return ApiErrors.ToNotFoundActionResult("No se encontró el usuario.");
 
         return Ok(UsuarioResponse.Desde(usuario));
     }
@@ -60,7 +60,7 @@ public class UsuarioController : ControllerBase
         try
         {
             if (!service.Eliminar(email))
-                return NotFound();
+                return ApiErrors.ToNotFoundActionResult("No se encontró el usuario.");
 
             return NoContent();
         }

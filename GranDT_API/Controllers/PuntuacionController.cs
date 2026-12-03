@@ -28,7 +28,7 @@ public class PuntuacionController : ControllerBase
         var puntuacion = service.ObtenerPorId(id);
 
         if (puntuacion == null)
-            return NotFound();
+            return ApiErrors.ToNotFoundActionResult("No se encontró la puntuación.");
 
         return Ok(puntuacion);
     }
@@ -44,7 +44,7 @@ public class PuntuacionController : ControllerBase
                 request.Puntaje,
                 request.IdJugador);
             if (nuevaPuntuacion == null)
-                return NotFound();
+                return ApiErrors.ToNotFoundActionResult("No se encontró el futbolista.");
 
             return CreatedAtAction(nameof(ObtenerPorId), new { id = nuevaPuntuacion.IdPuntuacion }, nuevaPuntuacion);
         }
@@ -65,7 +65,7 @@ public class PuntuacionController : ControllerBase
                 request.Puntaje,
                 id);
             if (nuevaPuntuacion == null)
-                return NotFound();
+                return ApiErrors.ToNotFoundActionResult("No se encontró el futbolista.");
 
             return CreatedAtAction(
                 nameof(ObtenerPorId),
@@ -84,7 +84,7 @@ public class PuntuacionController : ControllerBase
         try
         {
             if (!service.Eliminar(id))
-                return NotFound();
+                return ApiErrors.ToNotFoundActionResult("No se encontró la puntuación.");
 
             return NoContent();
         }

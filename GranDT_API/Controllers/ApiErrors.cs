@@ -6,12 +6,18 @@ namespace GranDT_api.Controllers;
 
 internal static class ApiErrors
 {
+    public sealed class PrimaryKeyNotFoundException(string message) : Exception(message);
+
     public static IActionResult ToValidationActionResult() =>
         ToActionResult(new ArgumentException("Los datos enviados no son válidos."));
+
+    public static NotFoundObjectResult ToNotFoundActionResult(string message) =>
+        new(new { error = message });
 
     public static bool IsKnown(Exception error) =>
         error is ArgumentException
         or KeyNotFoundException
+        or PrimaryKeyNotFoundException
         or ResourceConflictException
         || error is MySqlException mysqlError && mysqlError.Number is 1062 or 1452 or 1644
         || error.GetType() == typeof(Exception)
@@ -21,6 +27,7 @@ internal static class ApiErrors
         error switch
         {
             ResourceConflictException => new ConflictObjectResult(new { error = error.Message }),
+            PrimaryKeyNotFoundException primaryKeyError => ToNotFoundActionResult(primaryKeyError.Message),
             KeyNotFoundException => new NotFoundObjectResult(new { error = error.Message }),
             ArgumentException => new BadRequestObjectResult(new { error = error.Message }),
             Exception { Message: "Datos inválidos" } => new BadRequestObjectResult(new { error = error.Message }),

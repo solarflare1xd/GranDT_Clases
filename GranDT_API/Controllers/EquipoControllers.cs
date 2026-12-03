@@ -31,7 +31,7 @@ public class EquipoController : ControllerBase
         var equipo = service.ObtenerPorNombre(nombre); 
 
         if (equipo == null)
-            return NotFound();
+            return ApiErrors.ToNotFoundActionResult("No se encontró el equipo.");
 
         return Ok(equipo);
     }
@@ -59,7 +59,7 @@ public class EquipoController : ControllerBase
             var eliminado = service.Eliminar(nombre);
 
             if (!eliminado)
-                return NotFound();
+                return ApiErrors.ToNotFoundActionResult("No se encontró el equipo.");
 
             return NoContent();
         }

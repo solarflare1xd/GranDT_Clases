@@ -29,7 +29,7 @@ public class PlantillaJugadorController : ControllerBase
         var plantillaJugador = service.ObtenerPorId(idPlantilla, idJugador);
 
         if (plantillaJugador == null)
-            return NotFound();
+            return ApiErrors.ToNotFoundActionResult("No se encontró el jugador dentro de la plantilla.");
 
         return Ok(plantillaJugador);
     }
@@ -66,7 +66,9 @@ public class PlantillaJugadorController : ControllerBase
                 request.IdJugador,
                 request.Numero,
                 request.EsSuplente);
-            return actualizada == null ? NotFound() : Ok(actualizada);
+            return actualizada == null
+                ? ApiErrors.ToNotFoundActionResult("No se encontró la plantilla o el futbolista.")
+                : Ok(actualizada);
         }
         catch (Exception error) when (ApiErrors.IsKnown(error))
         {
@@ -83,7 +85,9 @@ public class PlantillaJugadorController : ControllerBase
         try
         {
             var actualizado = service.ActualizarCondicion(id, futbolistaId, request.EsSuplente!.Value);
-            return actualizado == null ? NotFound() : Ok(actualizado);
+            return actualizado == null
+                ? ApiErrors.ToNotFoundActionResult("No se encontró el jugador dentro de la plantilla.")
+                : Ok(actualizado);
         }
         catch (Exception error) when (ApiErrors.IsKnown(error))
         {
@@ -103,7 +107,7 @@ public class PlantillaJugadorController : ControllerBase
                     request.IdJugadorTitular,
                     request.IdJugadorSuplente))
             {
-                return NotFound();
+                return ApiErrors.ToNotFoundActionResult("No se encontró al titular o al suplente en la plantilla.");
             }
 
             return NoContent();
@@ -120,7 +124,7 @@ public class PlantillaJugadorController : ControllerBase
         try
         {
             if (!service.Eliminar(idPlantilla, idJugador))
-                return NotFound();
+                return ApiErrors.ToNotFoundActionResult("No se encontró el jugador dentro de la plantilla.");
 
             return NoContent();
         }

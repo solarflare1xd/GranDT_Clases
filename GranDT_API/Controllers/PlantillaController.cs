@@ -29,7 +29,7 @@ public class PlantillaController : ControllerBase
         var plantilla = service.ObtenerPorId(id);
 
         if (plantilla == null)
-            return NotFound();
+            return ApiErrors.ToNotFoundActionResult("No se encontró la plantilla.");
 
         return Ok(plantilla);
     }
@@ -41,7 +41,7 @@ public class PlantillaController : ControllerBase
         {
             var puntaje = service.ObtenerPuntajeFecha(id, fecha);
             return puntaje == null
-                ? NotFound()
+                ? ApiErrors.ToNotFoundActionResult("No se encontró la plantilla.")
                 : Ok(new PuntajePlantillaResponse { IdPlantilla = id, Fecha = fecha, Puntaje = puntaje.Value });
         }
         catch (Exception error) when (ApiErrors.IsKnown(error))
@@ -55,7 +55,7 @@ public class PlantillaController : ControllerBase
     {
         var errores = service.ObtenerErroresValidacion(id);
         if (errores == null)
-            return NotFound();
+            return ApiErrors.ToNotFoundActionResult("No se encontró la plantilla.");
 
         return Ok(new ValidacionPlantillaResponse
         {
@@ -71,7 +71,7 @@ public class PlantillaController : ControllerBase
         var plantillas = service.ObtenerTodasDeUsuario(email);
 
         if (plantillas == null)
-            return NotFound();
+            return ApiErrors.ToNotFoundActionResult("No se encontró el usuario.");
 
         return Ok(plantillas);
     }
@@ -94,13 +94,20 @@ public class PlantillaController : ControllerBase
     }
 
     [HttpGet("/api/usuarios/{id}/plantillas")]
-    public ActionResult<List<Plantilla>> ObtenerPlantillasDeUsuario(string id)
+    public IActionResult ObtenerPlantillasDeUsuario(string id)
     {
-        var plantillas = service.ObtenerTodasDeUsuario(id);
-        if (plantillas == null)
-            return NotFound();
+        try
+        {
+            var plantillas = service.ObtenerTodasDeUsuario(id);
+            if (plantillas == null)
+                throw new ApiErrors.PrimaryKeyNotFoundException("No se encontró el usuario.");
 
-        return Ok(plantillas);
+            return Ok(plantillas);
+        }
+        catch (Exception error) when (ApiErrors.IsKnown(error))
+        {
+            return ApiErrors.ToActionResult(error);
+        }
     }
 
     [HttpPost("/api/usuarios/{id}/plantillas")]
@@ -114,7 +121,7 @@ public class PlantillaController : ControllerBase
                 request.Titulares ?? new List<int>(),
                 request.Suplentes ?? new List<int>());
             if (nuevaPlantilla == null)
-                return NotFound();
+                return ApiErrors.ToNotFoundActionResult("No se encontró el usuario.");
 
             return CreatedAtAction(nameof(ObtenerPorId), new { id = nuevaPlantilla.IdPlantilla }, nuevaPlantilla);
         }
@@ -130,7 +137,7 @@ public class PlantillaController : ControllerBase
         try
         {
             if (!service.Eliminar(id))
-                return NotFound();
+                return ApiErrors.ToNotFoundActionResult("No se encontró la plantilla.");
 
             return NoContent();
         }
